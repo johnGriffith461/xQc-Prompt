@@ -4,10 +4,6 @@
 
 **[下载 Windows x64 版](https://github.com/johnGriffith461/xQc-Prompt/releases/latest/download/xQcPrompt-Windows-x64.zip)** · [版本与校验值](https://github.com/johnGriffith461/xQc-Prompt/releases/latest) · [MIT 许可证](LICENSE)
 
-> **原稿**　太慢了，加速推进
->
-> **日常档实测**　这也太慢了吧？我都等得坐不住了，赶紧加速往前推！
-
 ![xQc 提示词助手的改写风格设置](assets/styles.png)
 
 ## 第一次使用
