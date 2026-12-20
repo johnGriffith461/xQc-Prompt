@@ -1,0 +1,8 @@
+/target/
+*.pdb
+*.log
+*.exe
+*.zip
+__pycache__/
+config.json*
+.env
