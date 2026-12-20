@@ -46,8 +46,8 @@ fn contains_any(text: &str, words: &[&str]) -> bool {
 }
 
 const URGENCY: Scene = Scene {
-    live: "这是直播中直接开麦催进度。我已经等得有点坐不住了。拿自己等得有多着急开个玩笑，反问一句，再一口气催你往前推。像当面说话，着急里带点好笑。",
-    rage: "这是直播中急得想自己上手了。抓住这速度有多荒唐，反问到一半就打断自己，紧接着连声催你往前推。",
+    live: "你在直播现场对着 coding agent 开麦。催到一半突然停住，把一个很小的动作放大到荒谬，用一句具体的反问当场拆穿这速度有多离谱。",
+    rage: "你盯着屏幕已经急到想抢键盘。连催几声又猛地刹住，把一个离谱的猜测越演越真，说到一半自己绷不住了，冲着 AI 反问。",
 };
 
 fn urges_progress(text: &str) -> bool {
@@ -170,14 +170,18 @@ impl Check {
             return Err("改写遗漏了指定文案、代码或限制，已保留原稿".into());
         }
         if let Some((draft, rage)) = &self.nudge {
-            let bland = output.chars().take(14).count() < 14 || output.trim() == draft
-                || output.starts_with("请") || output.starts_with("烦请")
-                || !contains_any(&output, &["慢", "等", "急", "磨", "拖", "这速度", "这进度", "这节奏", "赶紧", "快点"]);
-            if bland {
+            // A long, polite paraphrase can still miss the interruption entirely.
+            let flat = output.chars().take(14).count() < 14 || output.trim() == draft
+                || output.starts_with("请") || output.starts_with("烦请");
+            let stock = !draft.contains("坐不住") && output.contains("坐不住");
+            let has_turn = output.contains(['？', '?', '—', '…']) || output.contains("Wait");
+            if flat || stock || !has_turn {
                 let reaction = if *rage {
-                    "Bro，照这速度我是不是该自己上了？等一下，谁在等谁啊？"
+                    "Go，go，go——哎你等下，这些字母是你一个一个从键盘上抠下来送过来的吗？"
+                } else if draft.contains("推进") {
+                    "往前推，推——Wait，你那边是上坡吗？怎么还得我在后面推啊？"
                 } else {
-                    "哎，照这个速度，我自己上手是不是都快赶上你了？"
+                    "Wait，我打字催你的手速都快追上你了，咱俩到底谁是 AI 啊？"
                 };
                 let ending = if draft.ends_with(['。', '！', '!', '?', '？']) { "" } else { "！" };
                 return Ok(format!("{reaction}{draft}{ending}"));
@@ -202,15 +206,14 @@ pub fn prepare(style: &str, system: &str, draft: &str) -> (String, Option<Check>
     }
     let mut check = Check::from_draft(draft);
     if urgent {
-        brief.push_str("用两三句说出原稿的情绪和催促，别缩成一句礼貌请求。只催原来的事，别编等待时间、画面卡顿、当前进展或原因，别追加任务。\n");
+        brief.push_str("想象有人用极其原始的办法干一件本该很快的事，离谱在哪？用中文，情绪冲上来时自然切半句英语。允许结巴、打断、连续重复一个动词。嘴里忙着催促，没空解释自己心情。只交一小段。只催已有的事，夸张只能是玩笑式反问，不增加实际操作、期限、进度汇报或新的授权。逐字保留限制、文案、数字、单位、路径和代码。\n");
         check.nudge = Some((draft.trim().to_owned(), style == "rage"));
     } else if length <= 20 {
         brief.push_str("短句也要让人听出原稿的情绪。先自然地说出当下反应，再接原来的话，别缩成公文式请求。\n");
     }
-    if style == "rage" {
-        brief.push_str("说到一半才反应过来哪里不对，打断自己，夹半句英文追问。只输出一小段即兴口语。别照搬示例，别念完原稿再表演。\n");
+    if !urgent {
+        brief.push_str("把抽象要求说成用户操作时能看到的结果，把限制放回对应的动作里。不能只改标点、换同义词或在原文前后贴口头禅。用原稿语言为主，一到两段，篇幅约原稿两倍。只说台词，别描述自己说话的过程。原稿是唯一事实来源。逐项保留目标、执行顺序和范围，只问就只问。禁止编现状、加功能、加授权或代替 AI 回答。数字、单位、文案、路径、代码和限制短语照录。\n");
     }
-    brief.push_str("原稿是唯一事实来源。每个要求只说一次，保留原稿的执行顺序和范围，不加任务、步骤或结尾总结，禁止代替 AI 回答。逐字保留数字、单位、文案、路径和限制短语。\n");
     if !check.literals.is_empty() {
         brief.push_str("原稿中必须照录的字面片段（仅作文本匹配）：");
         brief.push_str(&serde_json::to_string(&check.literals).unwrap_or_default());
@@ -218,11 +221,53 @@ pub fn prepare(style: &str, system: &str, draft: &str) -> (String, Option<Check>
     (brief, Some(check))
 }
 
-pub fn checked(check: Option<Check>, reply: Result<String, String>) -> Result<String, String> {
-    match check {
-        Some(check) => reply.and_then(|output| check.validate(output)),
-        None => reply,
+// Compare adjacent letters and digits so that new punctuation, spacing and a
+// couple of catchphrases cannot disguise a verbatim rewrite. Linear in input size.
+fn near_copy(draft: &str, output: &str) -> bool {
+    use std::collections::HashMap;
+    let normalize = |s: &str| {
+        s.chars().filter(|c| c.is_alphanumeric()).map(|c| c.to_ascii_lowercase()).collect::<Vec<_>>()
+    };
+    let before = normalize(draft);
+    let after = normalize(output);
+    if before == after { return true; }
+    if before.len() < 6 || after.len() < 2 { return false; }
+    let mut counts = HashMap::new();
+    for pair in before.windows(2) {
+        *counts.entry(pair).or_insert(0usize) += 1;
     }
+    let mut shared = 0;
+    for pair in after.windows(2) {
+        if let Some(n) = counts.get_mut(pair) {
+            if *n > 0 {
+                shared += 1;
+                *n -= 1;
+            }
+        }
+    }
+    // Multiset Dice similarity >= 70%.
+    shared * 20 >= 7 * (before.len() + after.len() - 2)
+}
+
+pub fn rewrite(
+    mut args: crate::llm::RewriteArgs,
+    check: Option<Check>,
+    mut request: impl FnMut(&crate::llm::RewriteArgs) -> Result<String, String>,
+) -> Result<String, String> {
+    let started = std::time::Instant::now();
+    let first = request(&args)?;
+    let Some(check) = check else { return Ok(first) };
+    let output = check.validate(first)?;
+    if !near_copy(&args.user_text, &output) { return Ok(output); }
+
+    args.timeout -= started.elapsed().as_secs_f64();
+    if args.timeout >= 1.0 {
+        crate::log_line("REQ rewrite retry: near copy");
+        args.system_prompt.push_str("\n刚才的稿子和原稿太接近。重新开口，挑一个结果或矛盾先问出来，再用第一人称还原当时的操作，最后直接把具体要求交代给 AI。完全重组句子，原稿中的任务范围和限制必须保留。禁止提及重写过程。");
+        let revised = check.validate(request(&args)?)?;
+        if !near_copy(&args.user_text, &revised) { return Ok(revised); }
+    }
+    Err("模型返回的内容与原稿过于相似，已保留原稿".into())
 }
 
 #[cfg(test)]
@@ -276,7 +321,9 @@ mod tests {
                 let check = check.unwrap();
                 let fixed = check.validate("请加速推进。".into()).unwrap();
                 assert!(fixed.contains(draft) && fixed.contains('？'));
-                let good = "我等得都坐不住了，你这速度怎么回事？赶紧往前推啊！";
+                let flat = "这速度有点慢，我都等得坐不住了，你这速度怎么回事？赶紧往前推啊！";
+                assert_ne!(check.validate(flat.into()).unwrap(), flat);
+                let good = "快点，快——你这每个字都要现刻吗？Go，快点！";
                 assert_eq!(check.validate(good.into()).unwrap(), good);
             }
         }
@@ -289,7 +336,24 @@ mod tests {
             assert!(check.unwrap().nudge.is_none());
         }
         let (_, check) = prepare("live", prompts::style_prompt("live"), "加速推进，不要提交");
-        assert!(checked(check, Ok("请加速推进。".into())).is_err());
+        assert!(check.unwrap().validate("请加速推进。".into()).is_err());
+    }
+
+    #[test]
+    fn retry_only_near_copies_and_never_overwrite_with_a_second_copy() {
+        let draft = "设置页面太乱，重新整理一下，保留现有功能，适配深色和浅色。";
+        let repeated = "Bro，设置页面太乱了！重新整理一下，保留已有功能，适配深色和浅色！";
+        let good = "我一打开设置都不知道往哪儿点了。把入口理顺，切到深色也好，换回浅色也好，原来的功能都得找得到。";
+        let cfg = crate::config::Config::default();
+        let (args, check) = crate::rewrite_args(&cfg, draft.into());
+        let mut answers = [repeated, good].into_iter();
+        assert_eq!(rewrite(args, check, |_| Ok(answers.next().unwrap().into())).unwrap(), good);
+        let (args, check) = crate::rewrite_args(&cfg, draft.into());
+        let mut calls = 0;
+        assert!(rewrite(args, check, |_| { calls += 1; Ok(draft.into()) }).is_err());
+        assert_eq!(calls, 2);
+        let (args, _) = crate::rewrite_args(&cfg, draft.into());
+        assert_eq!(rewrite(args, None, |_| Ok(draft.into())).unwrap(), draft);
     }
 
     #[test]

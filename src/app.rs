@@ -476,9 +476,10 @@ impl App {
                     update_preview(&mut lock(&pending), text);
                 }
             };
-            let out = llm::rewrite_streaming_cancelable(&args, &token, &mut on_text);
+            let out = crate::voice::rewrite(args, check, |request| {
+                llm::rewrite_streaming_cancelable(request, &token, &mut on_text)
+            });
             if token.is_cancelled() { return; }
-            let out = crate::voice::checked(check, out);
             match &out {
                 Ok(s) => crate::log_line(&format!("REQ rewrite done ok chars={} took={:.1}s", s.chars().count(), started.elapsed().as_secs_f64())),
                 Err(e) => crate::log_line(&format!("REQ rewrite done err={e} took={:.1}s", started.elapsed().as_secs_f64())),

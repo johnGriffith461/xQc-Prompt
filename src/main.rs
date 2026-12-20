@@ -55,13 +55,12 @@ fn main() {
         let t0 = std::time::Instant::now();
         let mut first: Option<f64> = None;
         let mut updates = 0usize;
-        let res = llm::rewrite_streaming(&a, &mut |text| {
+        let res = voice::rewrite(a, check, |request| llm::rewrite_streaming(request, &mut |text| {
             updates += 1;
             if first.is_none() && !text.is_empty() {
                 first = Some(t0.elapsed().as_secs_f64());
             }
-        });
-        let res = voice::checked(check, res);
+        }));
         let total = t0.elapsed().as_secs_f64();
         let msg = match &res {
             Ok(s) => format!(
