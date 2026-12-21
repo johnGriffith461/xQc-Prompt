@@ -8,47 +8,48 @@ struct Scene {
     rage: &'static str,
 }
 
+// Speech cues from xQc's coding streams: defining a command, escalating a wish
+// list, then reining in the scope. Send only the cue for this particular task.
 const TRADEOFF: Scene = Scene {
-    live: "在说第一个目标时想到第二个条件，顺手给它补上。",
-    rage: "用第一个目标开个过头的玩笑，半句就被第二个目标打断。把矛盾讲透。",
+    live: "把两个条件一口气都要了。说到第二个，回头用它重新定义第一个，讲清我拿到手是什么样。",
+    rage: "把最夸张的目标喊两遍。等一下，别拿另一个条件来换！紧接着把两件事一起压回去。",
 };
 const PERFORMANCE: Scene = Scene {
-    live: "把速度说成从发出操作到看见结果的感觉。",
-    rage: "开头质问：如果为了提速，连我要用的功能都没了，那是快了还是没了？把原稿的速度目标放进追问里，接着顺嘴交代其余要求。",
+    live: "把性能目标当面喊给它，重复那个量级。接着说我用起来的每一下都得是什么样，沿着原稿继续加码。",
+    rage: "像给王牌下战书。目标里的数字用英文接一句再砸回来，越说越贪心，每一项都要，最后把最难同时满足的两件事锁在一起。",
 };
 const VERIFY: Scene = Scene {
-    live: "从我实际会做的动作说起，照原顺序交代怎么验证。",
-    rage: "按原顺序描述怎么验证。若之前修过又出了问题，就用“修好了？OK，我试一下。诶？这叫修好了？”的节奏重演那一下。",
+    live: "像当场接过它做的东西。按原稿顺序，边讲要什么边演给它看，我会怎么试，哪一下算做对了。",
+    rage: "把它叫回来，跟我走一遍。按原稿顺序像在现场指挥一样一个动作接一个动作，最后把验收那一下说死。",
 };
 const SCOPE: Scene = Scene {
-    live: "说到例外时停一下，重新指清它的范围。",
-    rage: "在默认要求执行到一半时急忙叫住对方，单独指出例外。",
+    live: "说到范围时像突然想起了例外，Hold on，回头点准到底哪一块要留着。",
+    rage: "一口气说到例外，猛地喊停，连说两次那个例外，把它从前面的要求里拎出来。",
 };
 const VISUAL: Scene = Scene {
-    live: "从眼睛第一眼注意到的地方开始，按原稿描述期望的视觉效果。",
-    rage: "用“我一眼看过去，先看见的是什么？我他妈又不是来看这个的”这种语气吐槽原稿中碍眼的细节。",
+    live: "像在指挥美术干活。指着画面把想要的东西一件接一件往上加，哪块碍眼就当场拿掉。",
+    rage: "像老板冲过来指着屏幕亲自指挥，盯住原稿最在意的那一块，把想看到的效果一路喊到位。",
 };
 const FRICTION: Scene = Scene {
-    live: "按操作顺序讲，卡住的地方问一句。",
-    rage: "沿着操作往下说，到出问题的动作时突然停一下，抓住那个动词反问一句。比如“我刚刚点的什么？Wait，怎么又是我？”",
+    live: "把那个出问题的动作当成你和 AI 的暗号，抄起原稿里的原词，给它重新定义：我一说这个，你就该怎么做。把实际发生的那一下插进来。",
+    rage: "把操作演到出错那一拍，急刹。把它交给我干的活当场甩回去，钉死这一步到底谁干、怎么才算完。",
 };
 const DESIGN: Scene = Scene {
-    live: "边想象自己在用边说，描述目标而非方案。",
-    rage: "从我最在乎的那一下开始，急着把效果形容给对方听。",
+    live: "像刚想到一个绝妙的主意，直接把它拉进来一起想象成品。用原稿的具体对象连着往下讲，越说越来劲。",
+    rage: "让面前这家伙给我拿出巅峰水平来，抓住原稿里的一个词越说越大，最后落到手里要拿到的东西。",
 };
 const INVESTIGATE: Scene = Scene {
-    live: "把问题当面问出来，原稿只问就停在问题上。",
-    rage: "抓住最想不通的一点追问，紧接着收住，明确原稿的操作边界。",
+    live: "把它从干活状态叫住，按原稿把我想弄明白的事说透。原稿只问就只问，守住只读范围。",
+    rage: "把最想不通的那个词重复着砸回去，要它当面给我讲明白。只问就只问，严格守住原稿的操作边界。",
+};
+const URGENCY: Scene = Scene {
+    live: "像指挥乐队，把它喊回工位。拿 mega cooking 来形容你想要的速度，越催越快，连着往前推。",
+    rage: "像快要开除它又当场把它拽回工位，极限施压，像在喊 Cook, cook, COOK！只把正在干的事往前猛推。",
 };
 
 fn contains_any(text: &str, words: &[&str]) -> bool {
     words.iter().any(|word| text.contains(word))
 }
-
-const URGENCY: Scene = Scene {
-    live: "你在直播现场对着 coding agent 开麦。催到一半突然停住，把一个很小的动作放大到荒谬，用一句具体的反问当场拆穿这速度有多离谱。",
-    rage: "你盯着屏幕已经急到想抢键盘。连催几声又猛地刹住，把一个离谱的猜测越演越真，说到一半自己绷不住了，冲着 AI 反问。",
-};
 
 fn urges_progress(text: &str) -> bool {
     if contains_any(text, &[
@@ -74,11 +75,13 @@ fn urges_progress(text: &str) -> bool {
             && contains_any(text, &["太慢", "这么慢", "快点", "快一点", "抓紧", "赶紧"]))
 }
 
+fn investigate_only(text: &str) -> bool {
+    contains_any(text, &["只查", "只读", "只分析", "先别改", "只解释", "先说原因", "先别动", "read-only"])
+        || (text.ends_with(['?', '？']) && !contains_any(text, &["修复", "修一下", "帮我改"]))
+}
+
 fn scene(text: &str) -> &'static Scene {
-    if contains_any(text, &["只查", "只读", "只分析", "先别改", "只解释", "先说原因", "先别动", "read-only"])
-        || (text.ends_with(['?', '？']) && !contains_any(text, &["修复", "修一下", "帮我改"])) {
-        &INVESTIGATE
-    } else if contains_any(text, &["复现", "验证", "实测", "reproduce", "verify"]) {
+    if contains_any(text, &["复现", "验证", "实测", "reproduce", "verify"]) {
         &VERIFY
     } else if contains_any(text, &["报错", "失败", "还让", "还要我", "还得我", "明明", "闪退", "卡死", "无法", "bug", "crash", "error"]) {
         &FRICTION
@@ -104,14 +107,17 @@ fn numbers(text: &str) -> BTreeSet<&str> {
         .collect()
 }
 
+const AGENT_TERMS: &[&str] = &[
+    "swarm", "subagent", "sub-agent", "multi-agent", "子代理", "多代理", "多个代理", "多智能体", "子智能体",
+];
 const ROLE_REVERSAL: &[&str] = &["我会把", "我将把", "我会为你", "我将为你", "我来帮你", "我接下来会", "我将按照"];
 const STAGE_DIRECTIONS: &[&str] = &["麦克风按住", "按住麦克风", "作为主播", "语气示范", "原稿全文：", "【输出格式】"];
 
 pub struct Check {
     numbers: BTreeSet<String>,
     literals: BTreeSet<String>,
-    // Keep the original instruction for a local repair if the model drops the urgency.
-    nudge: Option<(String, bool)>,
+    urgent: bool,
+    mentions_agents: bool,
     guard_role: bool,
     guard_stage: bool,
     guard_ship: bool,
@@ -129,7 +135,7 @@ impl Check {
                 rest = after;
             }
         }
-        for term in ["一半", "只读", "不要提交", "禁止提交", "不要推送", "不要部署", "不要修改", "只查原因"] {
+        for term in ["一半", "只读", "不要提交", "禁止提交", "不要推送", "不要部署", "不要修改", "只查原因", "不要并行", "不要用子代理", "禁止并行", "禁止使用子代理"] {
             if text.contains(term) { literals.insert(term.into()); }
         }
         for clause in text.split(['，', '。', '！', '？', '；', ',', ';', '\n']).map(str::trim) {
@@ -140,7 +146,8 @@ impl Check {
         Self {
             numbers: numbers(text).into_iter().map(str::to_owned).collect(),
             literals,
-            nudge: None,
+            urgent: false,
+            mentions_agents: contains_any(&text.to_ascii_lowercase(), AGENT_TERMS),
             guard_role: !contains_any(text, ROLE_REVERSAL),
             guard_stage: !contains_any(text, STAGE_DIRECTIONS),
             unauthorized: ["复现了就停", "等我确认", "等我批准", "直接提交", "直接推送", "立即部署", "直接发布", "默认自动写回", "默认开启", "默认生效", "我拆开做", "English,", "English?", "全局默认"]
@@ -169,25 +176,21 @@ impl Check {
         if self.literals.iter().any(|s| !output.contains(s)) {
             return Err("改写遗漏了指定文案、代码或限制，已保留原稿".into());
         }
-        if let Some((draft, rage)) = &self.nudge {
-            // A long, polite paraphrase can still miss the interruption entirely.
-            let flat = output.chars().take(14).count() < 14 || output.trim() == draft
-                || output.starts_with("请") || output.starts_with("烦请");
-            let stock = !draft.contains("坐不住") && output.contains("坐不住");
-            let has_turn = output.contains(['？', '?', '—', '…']) || output.contains("Wait");
-            if flat || stock || !has_turn {
-                let reaction = if *rage {
-                    "Go，go，go——哎你等下，这些字母是你一个一个从键盘上抠下来送过来的吗？"
-                } else if draft.contains("推进") {
-                    "往前推，推——Wait，你那边是上坡吗？怎么还得我在后面推啊？"
-                } else {
-                    "Wait，我打字催你的手速都快追上你了，咱俩到底谁是 AI 啊？"
-                };
-                let ending = if draft.ends_with(['。', '！', '!', '?', '？']) { "" } else { "！" };
-                return Ok(format!("{reaction}{draft}{ending}"));
-            }
+        if !self.mentions_agents && contains_any(&output.to_ascii_lowercase(), AGENT_TERMS) {
+            return Err("改写增加了多代理指令，已保留原稿".into());
         }
         Ok(output)
+    }
+
+    fn needs_retry(&self, draft: &str, output: &str) -> bool {
+        if self.urgent && (output.chars().take(14).count() < 14
+            || output.starts_with("请") || output.starts_with("烦请")
+            || (!draft.contains("坐不住") && output.contains("坐不住"))) {
+            return true;
+        }
+        let echoes_draft = output.trim_start().strip_prefix(draft.trim())
+            .is_some_and(|rest| rest.starts_with(['\r', '\n']));
+        echoes_draft || near_copy(draft, output)
     }
 }
 
@@ -198,26 +201,21 @@ pub fn prepare(style: &str, system: &str, draft: &str) -> (String, Option<Check>
     let text = draft.trim().to_ascii_lowercase();
     let length = text.chars().take(49).count();
     let urgent = length <= 48 && urges_progress(&text);
-    let scene = if urgent { &URGENCY } else { scene(&text) };
+    let (scene, example) = if urgent {
+        (&URGENCY, "只催手上已有的活，别编段子、汇报、分工、切换模式、跳步、期限或数值。")
+    } else if investigate_only(&text) {
+        (&INVESTIGATE, "口述示范（只学节奏）：‘只查掉帧，别改’ → Hold on，手给我拿开。掉帧，我要知道帧掉哪儿去了，哪儿，why？你现在就干一件事，给我把原因揪出来。别改。禁止补充排查步骤。")
+    } else {
+        (scene(&text), "仿写示范（只学节奏）：‘车库加跑车和皮卡，能换色就行’ → OK，做车的，listen to me. 我要跑车，我要皮卡，然后我要能直接在车库里，bang，换个颜色，bang，再换一个。等下等下，车库就给我做到能换色，别整过头了。Don't overcook it.")
+    };
     let direction = if style == "rage" { scene.rage } else { scene.live };
-    let mut brief = format!("{system}\n{direction}\n");
-    if contains_any(&text, &["多代理", "多个代理", "子代理", "multi-agent", "swarm it", "并行处理"]) {
-        brief.push_str("只有原稿明确要求多代理并行才说 Swarm it，按原稿说明分工和上限。\n");
-    }
+    let mut brief = format!("{system}\n{direction}\n{example}\n");
     let mut check = Check::from_draft(draft);
-    if urgent {
-        brief.push_str("想象有人用极其原始的办法干一件本该很快的事，离谱在哪？用中文，情绪冲上来时自然切半句英语。允许结巴、打断、连续重复一个动词。嘴里忙着催促，没空解释自己心情。只交一小段。只催已有的事，夸张只能是玩笑式反问，不增加实际操作、期限、进度汇报或新的授权。逐字保留限制、文案、数字、单位、路径和代码。\n");
-        check.nudge = Some((draft.trim().to_owned(), style == "rage"));
-    } else if length <= 20 {
-        brief.push_str("短句也要让人听出原稿的情绪。先自然地说出当下反应，再接原来的话，别缩成公文式请求。\n");
+    check.urgent = urgent;
+    if check.mentions_agents {
+        brief.push_str("仅当原稿明确要求调度多代理时可用 Swarm it，紧接着按原稿定义分工和上限。提问、否定、举例都不能转成调度。\n");
     }
-    if !urgent {
-        brief.push_str("把抽象要求说成用户操作时能看到的结果，把限制放回对应的动作里。不能只改标点、换同义词或在原文前后贴口头禅。用原稿语言为主，一到两段，篇幅约原稿两倍。只说台词，别描述自己说话的过程。原稿是唯一事实来源。逐项保留目标、执行顺序和范围，只问就只问。禁止编现状、加功能、加授权或代替 AI 回答。数字、单位、文案、路径、代码和限制短语照录。\n");
-    }
-    if !check.literals.is_empty() {
-        brief.push_str("原稿中必须照录的字面片段（仅作文本匹配）：");
-        brief.push_str(&serde_json::to_string(&check.literals).unwrap_or_default());
-    }
+    brief.push_str("只讲原稿的事，不要先念原文或最后总结。禁止编现状、加做法、任务、授权或并行，只问就只问。保留目标、顺序和范围，照录数字、单位、文案、路径、代码和限制。\n");
     (brief, Some(check))
 }
 
@@ -254,20 +252,36 @@ pub fn rewrite(
     check: Option<Check>,
     mut request: impl FnMut(&crate::llm::RewriteArgs) -> Result<String, String>,
 ) -> Result<String, String> {
+    let Some(check) = check else { return request(&args) };
     let started = std::time::Instant::now();
-    let first = request(&args)?;
-    let Some(check) = check else { return Ok(first) };
-    let output = check.validate(first)?;
-    if !near_copy(&args.user_text, &output) { return Ok(output); }
-
-    args.timeout -= started.elapsed().as_secs_f64();
-    if args.timeout >= 1.0 {
-        crate::log_line("REQ rewrite retry: near copy");
-        args.system_prompt.push_str("\n刚才的稿子和原稿太接近。重新开口，挑一个结果或矛盾先问出来，再用第一人称还原当时的操作，最后直接把具体要求交代给 AI。完全重组句子，原稿中的任务范围和限制必须保留。禁止提及重写过程。");
-        let revised = check.validate(request(&args)?)?;
-        if !near_copy(&args.user_text, &revised) { return Ok(revised); }
+    let draft = std::mem::take(&mut args.user_text);
+    let direction = if check.urgent {
+        "像 xQc 开麦直接催手下的 AI，用原稿语言，只有催场那一拍切英文。只给一小段台词，约 45 字。".to_owned()
+    } else {
+        let target = (draft.chars().count() * 2).max(80);
+        format!("用 xQc 直播指挥 AI 干活的说话方式，重讲下面这件事。第一人称，原稿语言为主，英文只在抢话下令时说半句。直接给一段口述，约 {target} 字。")
+    };
+    args.user_text = format!("{direction}\n<素材>{draft}</素材>");
+    if !check.literals.is_empty() {
+        args.user_text.push_str("\n以下原文片段必须逐字出现在台词里，不能换词或翻译：");
+        args.user_text.push_str(&serde_json::to_string(&check.literals).unwrap_or_default());
     }
-    Err("模型返回的内容与原稿过于相似，已保留原稿".into())
+
+    let accept = |text| {
+        let output = check.validate(text)?;
+        if check.needs_retry(&draft, &output) {
+            return Err("模型未能充分改写，已保留原稿".to_owned());
+        }
+        Ok(output)
+    };
+    let first = accept(request(&args)?);
+    args.timeout -= started.elapsed().as_secs_f64();
+    if first.is_ok() || args.timeout < 1.0 { return first; }
+
+    #[cfg(not(test))]
+    crate::log_line("REQ rewrite retry: failed voice checks");
+    args.user_text.push_str("\n直接从最要紧的词开口，给它重新下定义，再一口气交代完。只交台词，别重复素材。核对数字和限制，绝不加任务或授权。");
+    accept(request(&args)?)
 }
 
 #[cfg(test)]
@@ -314,38 +328,49 @@ mod tests {
     }
 
     #[test]
-    fn short_nudges_keep_the_impatience_and_the_request() {
+    fn urgency_retries_flat_replies_without_inserting_a_stock_line() {
         for style in ["live", "rage"] {
             for draft in ["太慢了，加速推进", "快点啊！", "能不能搞快点？", "你能再快一点吗？", "别磨蹭了，赶紧推进"] {
                 let (_, check) = prepare(style, prompts::style_prompt(style), draft);
                 let check = check.unwrap();
-                let fixed = check.validate("请加速推进。".into()).unwrap();
-                assert!(fixed.contains(draft) && fixed.contains('？'));
-                let flat = "这速度有点慢，我都等得坐不住了，你这速度怎么回事？赶紧往前推啊！";
-                assert_ne!(check.validate(flat.into()).unwrap(), flat);
-                let good = "快点，快——你这每个字都要现刻吗？Go，快点！";
+                assert!(check.urgent);
+                assert!(check.needs_retry(draft, "请加速推进。"));
+                assert!(check.needs_retry(draft, "这速度有点慢，我都等得坐不住了，赶紧往前推啊！"));
+                let good = "Back to work！我说快就是现在，手上这活给我往前推，推，推！";
+                assert!(!check.needs_retry(draft, good));
                 assert_eq!(check.validate(good.into()).unwrap(), good);
             }
         }
     }
 
     #[test]
+    fn swarm_is_an_instruction_not_a_catchphrase() {
+        let check = Check::from_draft("太慢了，加速推进");
+        assert!(check.validate("Swarm it，快快快！".into()).is_err());
+        assert!(check.validate("叫子代理一起干".into()).is_err());
+        let check = Check::from_draft("调 2 个子代理分别检查前端和后端");
+        assert!(check.validate("Swarm it！给我调 2 个子代理，前端后端各查一边。".into()).is_ok());
+    }
+
+    #[test]
     fn speed_targets_and_quoted_copy_are_not_progress_requests() {
         for draft in ["视频能不能快点？", "视频播放太慢了，加速到 2 倍", "加载太慢了，优化性能", "按钮文案改成加速推进", "不要加速推进", "只查为什么进度这么慢"] {
             let (_, check) = prepare("live", prompts::style_prompt("live"), draft);
-            assert!(check.unwrap().nudge.is_none());
+            assert!(!check.unwrap().urgent);
         }
         let (_, check) = prepare("live", prompts::style_prompt("live"), "加速推进，不要提交");
         assert!(check.unwrap().validate("请加速推进。".into()).is_err());
     }
 
     #[test]
-    fn retry_only_near_copies_and_never_overwrite_with_a_second_copy() {
+    fn compare_rewrites_against_the_draft_and_never_accept_a_second_copy() {
         let draft = "设置页面太乱，重新整理一下，保留现有功能，适配深色和浅色。";
         let repeated = "Bro，设置页面太乱了！重新整理一下，保留已有功能，适配深色和浅色！";
         let good = "我一打开设置都不知道往哪儿点了。把入口理顺，切到深色也好，换回浅色也好，原来的功能都得找得到。";
         let cfg = crate::config::Config::default();
         let (args, check) = crate::rewrite_args(&cfg, draft.into());
+        let echo = format!("{draft}\n\n{good}");
+        assert!(check.as_ref().unwrap().needs_retry(draft, &echo));
         let mut answers = [repeated, good].into_iter();
         assert_eq!(rewrite(args, check, |_| Ok(answers.next().unwrap().into())).unwrap(), good);
         let (args, check) = crate::rewrite_args(&cfg, draft.into());
@@ -353,7 +378,22 @@ mod tests {
         assert!(rewrite(args, check, |_| { calls += 1; Ok(draft.into()) }).is_err());
         assert_eq!(calls, 2);
         let (args, _) = crate::rewrite_args(&cfg, draft.into());
-        assert_eq!(rewrite(args, None, |_| Ok(draft.into())).unwrap(), draft);
+        assert_eq!(rewrite(args, None, |a| Ok(a.user_text.clone())).unwrap(), draft);
+    }
+
+    #[test]
+    fn retry_missing_literal_once_with_the_original_draft() {
+        let draft = "看看记录，只查原因，不要提交";
+        let cfg = crate::config::Config::default();
+        let (args, check) = crate::rewrite_args(&cfg, draft.into());
+        let good = "Hold on，给我把记录翻出来。只查原因，听清楚了，不要提交。";
+        let mut replies = ["翻记录，看看是什么情况", good].into_iter();
+        let result = rewrite(args, check, |a| {
+            assert!(a.user_text.contains(draft));
+            assert!(a.user_text.contains("逐字"));
+            Ok(replies.next().unwrap().into())
+        });
+        assert_eq!(result.unwrap(), good);
     }
 
     #[test]

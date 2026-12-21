@@ -415,8 +415,8 @@ fn style_card(ui: &mut egui::Ui, id: &str, name: &str, desc: &str, selected: boo
 fn style_tab(ui: &mut egui::Ui, g: &mut SettingsUi) {
     let colors = palette(ui.ctx());
     let cards = [
-        ("live", "边看边说，用具体场景讲清想要的效果"),
-        ("rage", "抓住矛盾即兴吐槽，中英混说，可能爆粗"),
+        ("live", "像在直播里派活，边说边定要求和边界"),
+        ("rage", "连续加码、打断纠偏，中英混说，可能爆粗"),
         ("steady", "稳健润色：只理顺表达，不带梗也不吼"),
         ("spec", "工程规格：按目标 / 约束 / 验收分节输出"),
     ];

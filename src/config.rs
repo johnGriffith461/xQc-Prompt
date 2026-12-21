@@ -427,7 +427,7 @@ pub fn models_url(protocol: &str, base_url: &str) -> Result<String, String> {
     Ok(join_url(&scheme, &host, port, &path, query.as_deref()))
 }
 
-// v9 through v13 saved built-ins and user edits together. Match the two original texts by FNV-1a
+// v9 through v14 saved built-ins and user edits together. Match the two original texts by FNV-1a
 // fingerprint so an upgrade preserves edited prompts without embedding the old templates.
 fn is_old_default(rev: i64, sid: &str, text: &str) -> bool {
     let expected = match (rev, sid) {
@@ -435,9 +435,11 @@ fn is_old_default(rev: i64, sid: &str, text: &str) -> bool {
         (9, "rage") => 0xad10a3990409f942,
         (10, "live") => 0x6c785c94a106c65d,
         (10, "rage") => 0x0f9419add824389c,
+        (14, "live") => 0x0398b2745173bb2e,
         (13, "live") => 0x38118b65ad2ad6f7,
         (12, "live") => 0x7aece7f1a6f3c5f6,
         (11, "live") => 0xc7aa99b5a22798e4,
+        (14, "rage") => 0x8db4d984999b3045,
         (13, "rage") => 0x05377ee9cb2d6184,
         (12, "rage") => 0x73003fc3845d48b2,
         (11, "rage") => 0x19dff46a5cc5d6df,
@@ -489,7 +491,7 @@ mod tests {
     fn custom_prompts_survive_v9_upgrade() {
         let raw = json!({"prompts_rev": prompts::PROMPTS_REV, "styles": {"live": {"prompt": "MINE"}}});
         assert_eq!(sanitize(&raw).style_prompt("live"), "MINE");
-        for rev in [9, 10, 11, 12, 13] {
+        for rev in [9, 10, 11, 12, 13, 14] {
             let old = json!({"prompts_rev": rev, "styles": {"live": {"prompt": "OLD MINE"}}});
             assert_eq!(sanitize(&old).style_prompt("live"), "OLD MINE");
         }
